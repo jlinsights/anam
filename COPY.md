@@ -51,7 +51,7 @@
 
 ### 첫 화면 `/`
 
-원본: [app/page.tsx](app/page.tsx), [components/sections/HeroSection.tsx](components/sections/HeroSection.tsx), 머리띠는 [components/layout/SiteHeader.tsx](components/layout/SiteHeader.tsx).
+원본: [components/home/HomeView.tsx](components/home/HomeView.tsx), [components/sections/HeroSection.tsx](components/sections/HeroSection.tsx), 머리띠는 [components/layout/SiteHeader.tsx](components/layout/SiteHeader.tsx).
 
 | 위치 | 현재 문구 |
 | --- | --- |
@@ -60,7 +60,7 @@
 | 히어로 설명 | 깊이 있는 전통 서예 기법과 현대적 감각이 조화를 이루는 독창적인 작품 세계를 만나보세요. |
 | 히어로 단추 | 갤러리 둘러보기 · 작가 소개 · 작품 문의 |
 | 대표작 | {작품명} (대표작 아래 글자 링크) |
-| 작품 칸 제목 · 안내 | 작품 · 전체 {n}점 가운데 여덟 점 · 전체 {n}점 보기 |
+| 작품 칸 제목 · 안내 | 작품 · 전체 {n}점 가운데 여덟 점 · 전체 {n}점 보기(작품을 못 받았을 때는 전체 작품 보기) |
 | 작품 칸 조작 | 다른 작품 보기 · 불러오는 중… |
 | 작가 칸 | 작가 소개 · 작가 이야기 더 보기 · 작품 문의하기 |
 | 불러오는 중 | 작품을 불러오는 중입니다. |

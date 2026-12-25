@@ -1,4 +1,5 @@
 import { clearCacheAndRevalidate } from '@/lib/cache'
+import { refreshPrerenderedPages } from '@/lib/refresh-pages'
 import {
   createErrorResponse,
   createSuccessResponse,
@@ -35,7 +36,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    clearCacheAndRevalidate(tag)
+    await clearCacheAndRevalidate(tag)
+    await refreshPrerenderedPages()
 
     return createSuccessResponse(
       { revalidated: true, tag },

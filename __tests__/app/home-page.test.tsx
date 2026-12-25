@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import HomePage from '@/app/page'
+import { HomeFallback } from '@/components/home/HomeFallback'
+import { HomeView } from '@/components/home/HomeView'
 
-// 홈은 클라이언트 페이지다. 예전에는 마운트 직후·300ms·1초·API 오류 때마다 브라우저에서
+// 홈은 서버가 그린다(home-server-render.test.tsx). 서버가 데이터를 못 받았을 때만 HomeFallback 이
+// 브라우저에서 /api 로 다시 받는다. 예전에는 마운트 직후·300ms·1초·API 오류 때마다 브라우저에서
 // getArtworks() 를 불러(브라우저엔 데이터 출처 키가 없음) 지어낸 작품('Tranquility' 등)을 먼저 그렸다.
 // 이제 /api/artworks(useArtworks) 만 쓰고, 실패하면 오류와 다시 시도를 보여 준다
 const getArtworks = jest.fn()
@@ -21,6 +23,7 @@ jest.mock('@/hooks/use-artwork-api', () => ({
   useArtist: () => ({ data: null, loading: false, error: 'HTTP 503' }),
 }))
 
+// 대표작 그림이 작품 칸 개수 세기에 섞이지 않게 첫 화면은 뺀다
 jest.mock('@/components/sections/HeroSection', () => ({
   HeroSection: () => null,
 }))
@@ -46,7 +49,7 @@ describe('홈 작품 갤러리', () => {
   it('API 의 실제 작품을 보여 주고, 브라우저에서 getArtworks() 를 부르지 않는다', async () => {
     artworksState.data = [realArtwork]
 
-    render(<HomePage />)
+    render(<HomeFallback />)
 
     expect(
       (await screen.findAllByText('남도의 아침 Ⅱ')).length
@@ -57,7 +60,7 @@ describe('홈 작품 갤러리', () => {
   it('API 가 실패하면 지어낸 작품 대신 오류와 다시 시도를 보여 준다', async () => {
     artworksState.error = 'HTTP error! status: 503'
 
-    render(<HomePage />)
+    render(<HomeFallback />)
 
     expect(
       await screen.findByText('작품을 불러오지 못했습니다.')
@@ -78,7 +81,7 @@ describe('홈 작품 칸 이미지 표시', () => {
   it('작품 칸에 깜빡이는 로딩 덮개·투명 페이드가 없다', async () => {
     artworksState.data = [realArtwork]
 
-    const { container } = render(<HomePage />)
+    const { container } = render(<HomeFallback />)
     const img = await screen.findByRole('img', { name: '남도의 아침 Ⅱ' })
     const tile = img.closest('a') as HTMLElement
 
@@ -104,8 +107,7 @@ describe('홈 작품 칸 넘김', () => {
 
   it('저절로 넘어가지 않는다', async () => {
     jest.useFakeTimers()
-    artworksState.data = many
-    render(<HomePage />)
+    render(<HomeView artworks={many} artist={null} />)
     const before = (await screen.findAllByRole('img')).map((i) =>
       i.getAttribute('alt')
     )
@@ -117,8 +119,7 @@ describe('홈 작품 칸 넘김', () => {
   })
 
   it('작품 칸은 잘리지 않은 미리보기 이미지를 쓴다', async () => {
-    artworksState.data = many
-    render(<HomePage />)
+    render(<HomeView artworks={many} artist={null} />)
     const imgs = await screen.findAllByRole('img')
     expect(imgs.length).toBe(8)
     imgs.forEach((img) =>
@@ -127,8 +128,7 @@ describe('홈 작품 칸 넘김', () => {
   })
 
   it('"다른 작품 보기"로 다음 여덟 점으로 바꾼다', async () => {
-    artworksState.data = many
-    render(<HomePage />)
+    render(<HomeView artworks={many} artist={null} />)
     const first = (await screen.findAllByRole('img')).map((i) =>
       i.getAttribute('alt')
     )

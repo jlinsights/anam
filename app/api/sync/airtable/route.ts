@@ -1,4 +1,5 @@
 import { clearCacheAndRevalidate } from '@/lib/cache'
+import { refreshPrerenderedPages } from '@/lib/refresh-pages'
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 
@@ -50,7 +51,8 @@ export async function POST(request: NextRequest) {
     // 같은 서버에서 직접 갱신한다. 예전에는 이 사이트의 /api/revalidate 를 HTTP 로 불렀는데
     // 요청 형식(Bearer 헤더 + {tags, paths})이 그 엔드포인트(body.secret·body.tag)와 달라 늘 401 이었고
     // 실패를 삼킨 채 "revalidated" 라고 응답했다
-    clearCacheAndRevalidate('artworks')
+    await clearCacheAndRevalidate('artworks')
+    await refreshPrerenderedPages()
 
     const response = {
       success: true,

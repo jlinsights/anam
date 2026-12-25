@@ -88,11 +88,10 @@ export async function revalidateTagSafe(tag: string) {
   }
 }
 
-export function clearCacheAndRevalidate(tag?: string): void {
+// 라우트에서는 반드시 await 한다. 응답이 먼저 나가면 Next 가 무효화 요청을 모으지 못할 수 있다
+export async function clearCacheAndRevalidate(tag?: string): Promise<void> {
   clearCache()
-  if (tag) {
-    revalidateTagSafe(tag)
-  }
+  if (tag) await revalidateTagSafe(tag)
 }
 
 /* Duplicate advanced cache implementation removed */
