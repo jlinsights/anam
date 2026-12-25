@@ -63,19 +63,37 @@ describe('홈 서버 렌더링', () => {
     expect(props).not.toContain('010-0000-0000')
   })
 
-  it.each([
+  describe.each([
     ['작품', () => fetchArtworksFromSupabase.mockResolvedValue(null)],
     ['작가', () => fetchArtistFromSupabase.mockResolvedValue(null)],
-  ])(
-    '%s 데이터를 못 받으면 빈 화면을 굳히지 않고 브라우저에서 다시 받는다',
-    async (_name, fail) => {
+  ])('%s 데이터를 못 받으면', (_name, fail) => {
+    const ORIGINAL_ENV = { ...process.env }
+    const setEnv = (env: Record<string, string>) => {
+      process.env = { ...ORIGINAL_ENV, ...env } as NodeJS.ProcessEnv
+    }
+    afterEach(() => {
+      process.env = ORIGINAL_ENV
+    })
+
+    it('빌드 때는 대체 화면을 그려 브라우저에서 다시 받게 한다', async () => {
+      setEnv({
+        NODE_ENV: 'production',
+        NEXT_PHASE: 'phase-production-build',
+      })
       fail()
       const page = await html()
       expect(page).toMatch(/<h1[^>]*>아남 배옥영<\/h1>/)
       expect(page).toContain('작품을 불러오는 중입니다.')
       expect(page).not.toContain('표시할 작품이 없습니다.')
-    }
-  )
+    })
+
+    // 정상 화면을 대체 화면으로 바꿔 5분 동안 굳히지 않는다(Codex 리뷰 #32)
+    it('운영 중 다시 만들 때는 오류를 던져 이전 정상 화면을 남긴다', async () => {
+      setEnv({ NODE_ENV: 'production' })
+      fail()
+      await expect(HomePage()).rejects.toThrow('홈 데이터를 받지 못했습니다')
+    })
+  })
 
   it('5분마다 다시 그린다(/artist 와 같다)', () => {
     expect(revalidate).toBe(300)

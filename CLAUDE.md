@@ -41,7 +41,7 @@ npm run test:e2e       # Playwright (__tests__/e2e)
 
 | 무엇 | 어디서 읽나 | 파일 |
 |---|---|---|
-| 첫 화면 `/`(서버) | Supabase 작품·작가 (5분마다 다시 생성, 작품 순서도 그때 섞음). 하나라도 못 받으면 `HomeFallback` 이 브라우저에서 `/api` 로 다시 받는다 | `app/page.tsx`, `components/home/`, `lib/home-data.ts` |
+| 첫 화면 `/`(서버) | Supabase 작품·작가 (5분마다 다시 생성, 작품 순서도 그때 섞음). 못 받으면 운영 중에는 오류를 던져 이전 정상 화면을 남기고, 빌드·개발에서는 `HomeFallback` 이 브라우저에서 `/api` 로 다시 받는다 | `app/page.tsx`, `lib/home-loader.ts`, `components/home/` |
 | 작품 목록(서버) | Supabase → 없으면 Airtable → 둘 다 없으면 `[]` | `lib/artworks.ts` `getArtworks()` |
 | 작품 상세 `/gallery/[slug]` | Supabase 우선 | `lib/artworks.ts` `getArtworkBySlug()` |
 | 작품 목록(클라이언트) | `/api/artworks` | `hooks/use-artwork-api.ts` `useArtworks()`, `fetchArtworksFromApi()` |
@@ -51,7 +51,7 @@ npm run test:e2e       # Playwright (__tests__/e2e)
 
 - **書境 2026 출품작(`anam-62` ~ `anam-115`, 54점)은 ANAM Airtable 에 없다.** 협회 Airtable(전시 출품 목록)에서 작품 칸만 옮긴 `scripts/data/seokyeong-2026.json` 을 `scripts/import-seokyeong` 으로 Supabase 에 넣었다. 이미지 원본은 저장소에 없고 full·preview 만 있다. `migrate-airtable-to-supabase` 는 슬러그로 upsert 만 하므로 이 행을 지우지 않지만, ANAM Airtable 이 같은 슬러그를 쓰게 되면 덮어쓴다.
 - **Airtable 만 고치면 작품 화면은 바뀌지 않는다.** Supabase 사본도 맞춰야 한다: `scripts/migrate-airtable-to-supabase.ts`. 절차는 `docs/SUPABASE_MIGRATION_GUIDE.md`.
-- 캐시: `lib/cache.ts` 의 공용 메모리 저장소(`getCachedData`·`setCachedData`·`clearCache`)와 `clearCacheAndRevalidate(tag)`(메모리 캐시를 비우고 `revalidateTag`, 미리 그려 둔 `/`·`/artist` 도 `revalidatePath`. 라우트에서는 `await` 한다). API 라우트 캐시도 여기 둬야 동기화가 함께 비운다.
+- 캐시: `lib/cache.ts` 의 공용 메모리 저장소(`getCachedData`·`setCachedData`·`clearCache`)와 `clearCacheAndRevalidate(tag)`(메모리 캐시를 비우고 `revalidateTag`). 미리 그려 둔 `/`·`/artist` 는 `lib/refresh-pages.ts` 가 새 데이터를 읽을 수 있을 때만 버린다. 라우트에서는 둘 다 `await` 한다. API 라우트 캐시도 여기 둬야 동기화가 함께 비운다.
 - 동기화 경로: `/api/admin/sync`(`ADMIN_SYNC_TOKEN`), `/api/sync/airtable`(Airtable 웹훅, `AIRTABLE_WEBHOOK_SECRET`), `/api/revalidate`(`REVALIDATE_SECRET`). 셋 다 캐시만 비운다 — Supabase 사본을 갱신하지는 않는다. 웹훅 설정은 `docs/AIRTABLE_WEBHOOK_SETUP.md`.
 - 메모리 캐시는 서버리스 인스턴스마다 따로 있다. 한 인스턴스를 비워도 다른 인스턴스는 TTL 까지 이전 값을 줄 수 있다.
 - 작품 이미지: `public/Images/Artworks/`. 잘리지 않은 상세용 `NN-full.jpg`(긴 변 1800)와 작은 칸용 `NN-preview.jpg`(긴 변 800)는 `scripts/generate-full-images.mjs` 로 만들고, 크기 표는 `lib/artwork-full-sizes.json`, 경로는 `lib/artwork-full-image.ts`(`fullImageFor`·`previewImageFor`). **`NN-medium`·`NN-large` 는 정사각형으로 잘려 있다**(61점 중 41점) — 작품 전체를 보여 줄 자리에 쓰지 않는다.

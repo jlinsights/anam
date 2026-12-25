@@ -89,9 +89,22 @@ describe('동기화하면 같은 서버의 API 캐시도 비워진다', () => {
 
   // 홈은 서버가 미리 그려 5분 동안 둔다. API 캐시만 비우면 동기화 뒤에도 홈에는 이전 작품이 남는다
   it('홈: 동기화하면 미리 그려 둔 첫 화면도 다시 그리게 한다', async () => {
-    const { sync } = load()
+    const { sync, supabase } = load()
+    supabase.fetchArtworksFromSupabase.mockResolvedValue([{ id: '1' }])
+    supabase.fetchArtistFromSupabase.mockResolvedValue({ id: 'a' })
+    revalidatePath.mockClear()
     expect((await runSync(sync)).status).toBe(200)
-    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(revalidatePath).toHaveBeenCalledWith('/')
+    expect(revalidatePath).toHaveBeenCalledWith('/artist')
+  })
+
+  // 데이터베이스가 멈춘 동안 화면을 버리면 복구될 때까지 첫 화면이 500 이었다(로컬 장애 재현으로 확인)
+  it('홈: 새 데이터를 읽을 수 없으면 이전 화면을 버리지 않는다', async () => {
+    const { sync, supabase } = load()
+    supabase.fetchArtworksFromSupabase.mockResolvedValue(null)
+    supabase.fetchArtistFromSupabase.mockResolvedValue({ id: 'a' })
+    revalidatePath.mockClear()
+    expect((await runSync(sync)).status).toBe(200)
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 })
