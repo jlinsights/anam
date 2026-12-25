@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    clearCacheAndRevalidate(tag)
+    await clearCacheAndRevalidate(tag)
 
     return createSuccessResponse(
       { revalidated: true, tag },

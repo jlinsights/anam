@@ -3,8 +3,12 @@
  */
 import { NextRequest } from 'next/server'
 
-// lib/cache 는 실제 모듈을 쓴다(목 아님). next/cache 의 revalidateTag 만 막는다
-jest.mock('next/cache', () => ({ revalidateTag: jest.fn() }))
+// lib/cache 는 실제 모듈을 쓴다(목 아님). next/cache 만 막는다
+const revalidatePath = jest.fn()
+jest.mock('next/cache', () => ({
+  revalidateTag: jest.fn(),
+  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
+}))
 jest.mock('@/lib/supabase/artworks', () => ({
   fetchArtworksFromSupabase: jest.fn(),
   fetchArtworkBySlugFromSupabase: jest.fn(async () => null),
@@ -81,5 +85,13 @@ describe('동기화하면 같은 서버의 API 캐시도 비워진다', () => {
     })
     expect((await runSync(sync)).status).toBe(200)
     expect((await (await get()).json()).data.bio).toBe('고친 소개')
+  })
+
+  // 홈은 서버가 미리 그려 5분 동안 둔다. API 캐시만 비우면 동기화 뒤에도 홈에는 이전 작품이 남는다
+  it('홈: 동기화하면 미리 그려 둔 첫 화면도 다시 그리게 한다', async () => {
+    const { sync } = load()
+    expect((await runSync(sync)).status).toBe(200)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(revalidatePath).toHaveBeenCalledWith('/')
   })
 })

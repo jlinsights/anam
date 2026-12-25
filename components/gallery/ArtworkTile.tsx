@@ -3,7 +3,10 @@ import type { Artwork } from '@/lib/types'
 import { previewImageFor } from '@/lib/artwork-full-image'
 
 interface ArtworkTileProps {
-  artwork: Artwork
+  artwork: Pick<
+    Artwork,
+    'id' | 'slug' | 'number' | 'title' | 'year' | 'medium' | 'imageUrl'
+  >
   /** 첫 화면에 보이는 칸은 바로 받는다 */
   eager?: boolean
 }

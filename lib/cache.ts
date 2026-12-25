@@ -88,11 +88,24 @@ export async function revalidateTagSafe(tag: string) {
   }
 }
 
-export function clearCacheAndRevalidate(tag?: string): void {
-  clearCache()
-  if (tag) {
-    revalidateTagSafe(tag)
+// 서버가 미리 그려 5분 동안 두는 화면. API 캐시만 비우면 동기화 뒤에도 이전 내용이 남는다
+const PRERENDERED_PATHS = ['/', '/artist']
+
+async function revalidatePrerenderedPages(): Promise<void> {
+  if (typeof window !== 'undefined') return
+  try {
+    const { revalidatePath } = await import('next/cache')
+    PRERENDERED_PATHS.forEach((path) => revalidatePath(path))
+  } catch (error) {
+    console.error('Failed to revalidate prerendered pages:', error)
   }
+}
+
+// 라우트에서는 반드시 await 한다. 응답이 먼저 나가면 Next 가 무효화 요청을 모으지 못할 수 있다
+export async function clearCacheAndRevalidate(tag?: string): Promise<void> {
+  clearCache()
+  if (tag) await revalidateTagSafe(tag)
+  await revalidatePrerenderedPages()
 }
 
 /* Duplicate advanced cache implementation removed */

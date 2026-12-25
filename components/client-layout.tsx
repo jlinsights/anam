@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   RootErrorBoundary,
   useGlobalErrorHandler,
@@ -12,28 +12,15 @@ import { ServiceWorkerRegistration } from '@/components/service-worker-registrat
 import { UIProvider } from '@/lib/store/ui-store'
 
 interface ClientLayoutProps {
-  children: React.ReactNode
+  children: ReactNode
 }
 
 export function ClientLayout({ children }: ClientLayoutProps) {
-  const [mounted, setMounted] = useState(false)
-
   // Set up global error handlers
   useGlobalErrorHandler()
 
-  useEffect(() => {
-    setMounted(true)
-
-    // ✅ SIMPLIFIED: Basic mounting only, no complex error handling
-    console.log('✅ Client layout mounted')
-  }, [])
-
-  // 서버 사이드에서는 기본 레이아웃만 렌더링
-  if (!mounted) {
-    return <div className='min-h-screen bg-paper text-ink'>{children}</div>
-  }
-
-  // 클라이언트 사이드에서는 완전한 레이아웃 렌더링
+  // 서버와 브라우저가 같은 나무를 그린다. 예전에는 마운트 뒤 <div> 를 <RootErrorBoundary> 로 바꿔치기해
+  // 서버가 그린 화면 전체를 버리고 새로 만들었다(모든 페이지가 두 번 마운트됐다)
   // ✅ 개선: RootErrorBoundary는 최상위에 하나만 사용
   // ✅ 개선: PWA 기능은 독립적인 ErrorBoundary로 처리 (fallback=null로 조용히 실패)
   return (
