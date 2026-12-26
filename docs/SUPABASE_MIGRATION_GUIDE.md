@@ -204,6 +204,8 @@ Local Static Data (Final Fallback)
 - influences (JSONB) -- Array of strings
 - teaching_experience (JSONB) -- Array of strings
 - publications (JSONB) -- Array of strings
+- papers (TEXT[]) -- 논문·금석문. 2026-12 추가: `alter table public.artist add column if not exists papers text[], add column if not exists lectures text[];`
+- lectures (TEXT[]) -- 강의·방송
 - memberships (JSONB) -- Array of strings
 - philosophy (TEXT)
 - techniques (JSONB) -- Array of strings

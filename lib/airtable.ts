@@ -821,6 +821,8 @@ export async function fetchArtistFromAirtable(): Promise<Artist | null> {
       publications: parseMultiline(
         getFieldValue(fields, ['publications', 'Publications', '출판이력'])
       ),
+      papers: parseMultiline(getFieldValue(fields, ['papers', 'Papers'])),
+      lectures: parseMultiline(getFieldValue(fields, ['lectures', 'Lectures'])),
       memberships: parseMultiline(
         getFieldValue(fields, ['memberships', 'Memberships', '소속이력'])
       ),

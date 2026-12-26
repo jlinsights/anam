@@ -200,6 +200,8 @@ export async function fetchArtistFromSupabase(): Promise<Artist | null> {
       influences: data.influences || [],
       teachingExperience: data.teaching_experience || [],
       publications: data.publications || [],
+      papers: data.papers || [],
+      lectures: data.lectures || [],
       memberships: data.memberships || [],
       philosophy: data.philosophy || undefined,
       techniques: data.techniques || [],

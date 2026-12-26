@@ -45,6 +45,8 @@ export function EnhancedArtistSection({ artist }: EnhancedArtistSectionProps) {
     { title: '수상 경력', items: a.awards },
     { title: '작품 소장처', items: a.collections },
     { title: '출판물', items: a.publications },
+    { title: '논문·금석문', items: a.papers },
+    { title: '강의·방송', items: a.lectures },
   ].filter((block) => has(block.items))
 
   const worldBlocks = [

@@ -64,6 +64,8 @@ export const ArtistSchema = z.object({
   influences: z.array(z.string()).optional(),
   teachingExperience: z.array(z.string()).optional(),
   publications: z.array(z.string()).optional(),
+  papers: z.array(z.string()).optional(),
+  lectures: z.array(z.string()).optional(),
   memberships: z.array(z.string()).optional(),
   philosophy: z.string().optional(),
   techniques: z.array(z.string()).optional(),

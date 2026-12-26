@@ -49,6 +49,32 @@ describe('EnhancedArtistSection', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('논문·금석문과 강의·방송을 원문 그대로 보여 주고, 없으면 소제목째 감춘다', () => {
+    const { rerender } = render(<EnhancedArtistSection artist={full} />)
+    expect(screen.queryByText('논문·금석문')).toBeNull()
+    expect(screen.queryByText('강의·방송')).toBeNull()
+
+    rerender(
+      <EnhancedArtistSection
+        artist={{
+          ...full,
+          papers: ['금석문 : <국토수호비>'],
+          lectures: ['2016년 3월 STB방송 <콜로키움 서예학>'],
+        }}
+      />
+    )
+    expect(
+      screen.getByRole('heading', { name: '논문·금석문' })
+    ).toBeInTheDocument()
+    expect(screen.getByText('금석문 : <국토수호비>')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: '강의·방송' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('2016년 3월 STB방송 <콜로키움 서예학>')
+    ).toBeInTheDocument()
+  })
+
   it('디자인 체계 밖의 색·둥근 모서리·이모지·다크 클래스를 쓰지 않는다', () => {
     const { container } = render(<EnhancedArtistSection artist={full} />)
     expect(container.innerHTML).not.toMatch(
