@@ -156,7 +156,6 @@ export const STRUCTURED_DATA = {
       '@id': `${SITE_CONFIG.url}/#artist`,
       name: SITE_CONFIG.artist.name,
     },
-    numberOfItems: 58,
     openingHours: 'Mo-Su 00:00-24:00',
     priceRange: 'Free',
   },

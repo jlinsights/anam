@@ -56,11 +56,10 @@ export const metadata: Metadata = {
     locale: SITE_CONFIG.locale,
     type: 'website',
   },
+  // 제목·설명·그림은 적지 않는다. 적으면 모든 페이지가 물려받고, 비우면 Next.js 가
+  // 각 페이지의 openGraph 값으로 채운다
   twitter: {
     card: 'summary_large_image',
-    title: SITE_CONFIG.title,
-    description: SITE_CONFIG.description,
-    images: [SITE_CONFIG.images.share.url],
     creator: SITE_CONFIG.social.twitter,
   },
   robots: {

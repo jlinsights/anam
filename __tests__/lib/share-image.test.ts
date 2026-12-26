@@ -58,9 +58,13 @@ describe('공유 미리보기 이미지', () => {
     })
   })
 
-  it('트위터 카드 이미지도 있는 파일이다', () => {
-    const [image] = siteMetadata.twitter?.images as string[]
-    publicFile(image)
+  // 여기에 제목·그림을 적으면 모든 페이지가 물려받아, 작품 링크를 X 에 올려도 첫 화면 제목과
+  // 작가 사진이 나온다. 비워 두면 Next.js 가 각 페이지의 openGraph 값으로 채운다
+  it('X 카드의 제목·설명·그림을 사이트 공통으로 못 박지 않는다', () => {
+    expect(siteMetadata.twitter).toMatchObject({ card: 'summary_large_image' })
+    expect(siteMetadata.twitter).not.toHaveProperty('title')
+    expect(siteMetadata.twitter).not.toHaveProperty('description')
+    expect(siteMetadata.twitter).not.toHaveProperty('images')
   })
 
   it('구조화 데이터의 이미지도 모두 있는 파일이다', () => {
