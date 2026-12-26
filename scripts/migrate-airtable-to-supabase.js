@@ -400,6 +400,8 @@ async function migrateArtist() {
       publications: parseMultiline(
         getField(['publications', 'Publications', '출판이력'])
       ),
+      papers: parseMultiline(getField(['papers', 'Papers'])),
+      lectures: parseMultiline(getField(['lectures', 'Lectures'])),
       memberships: parseMultiline(
         getField(['memberships', 'Memberships', '소속이력'])
       ),

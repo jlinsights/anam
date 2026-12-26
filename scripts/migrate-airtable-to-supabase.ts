@@ -153,6 +153,8 @@ async function migrateArtist() {
       influences: artist.influences || [],
       teaching_experience: artist.teachingExperience || [],
       publications: artist.publications || [],
+      papers: artist.papers || [],
+      lectures: artist.lectures || [],
       memberships: artist.memberships || [],
       philosophy: artist.philosophy || null,
       techniques: artist.techniques || [],

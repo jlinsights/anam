@@ -54,3 +54,21 @@ describe('Airtable 작가 사진', () => {
     ).toBe(direct)
   })
 })
+
+describe('Airtable 논문·금석문과 강의·방송', () => {
+  it('원문 그대로 읽는다', async () => {
+    const papers = ['금석문 : <국토수호비>']
+    const lectures = ['2016년 3월 STB방송 <콜로키움 서예학>']
+    mockFields.mockReturnValue({ name: '芽南 裵玉永', papers, lectures })
+    const artist = await fetchArtistFromAirtable()
+    expect(artist?.papers).toEqual(papers)
+    expect(artist?.lectures).toEqual(lectures)
+  })
+
+  it('없으면 비어 있다', async () => {
+    mockFields.mockReturnValue({ name: '芽南 裵玉永' })
+    const artist = await fetchArtistFromAirtable()
+    expect(artist?.papers).toEqual([])
+    expect(artist?.lectures).toEqual([])
+  })
+})

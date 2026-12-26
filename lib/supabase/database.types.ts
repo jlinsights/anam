@@ -31,10 +31,12 @@ export type Database = {
           id: string
           influences: string[] | null
           instagram: string | null
+          lectures: string[] | null
           linkedin: string | null
           materials: string[] | null
           memberships: string[] | null
           name: string
+          papers: string[] | null
           philosophy: string | null
           phone: string | null
           profile_image_url: string | null
@@ -63,10 +65,12 @@ export type Database = {
           id?: string
           influences?: string[] | null
           instagram?: string | null
+          lectures?: string[] | null
           linkedin?: string | null
           materials?: string[] | null
           memberships?: string[] | null
           name: string
+          papers?: string[] | null
           philosophy?: string | null
           phone?: string | null
           profile_image_url?: string | null
@@ -95,10 +99,12 @@ export type Database = {
           id?: string
           influences?: string[] | null
           instagram?: string | null
+          lectures?: string[] | null
           linkedin?: string | null
           materials?: string[] | null
           memberships?: string[] | null
           name?: string
+          papers?: string[] | null
           philosophy?: string | null
           phone?: string | null
           profile_image_url?: string | null

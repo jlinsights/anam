@@ -62,6 +62,8 @@ export interface Artist {
   influences?: string[] // 영향받은 작가/사상
   teachingExperience?: string[] // 교육 경력
   publications?: string[] // 출판물
+  papers?: string[] // 논문·금석문
+  lectures?: string[] // 강의·방송
   memberships?: string[] // 소속 단체
   philosophy?: string // 작가 철학
   techniques?: string[] // 주요 기법
