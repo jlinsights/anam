@@ -1,5 +1,6 @@
 import { fetchArtist } from '@/lib/artist'
 import { EnhancedArtistSection } from '@/components/single-page/EnhancedArtistSection'
+import { SHARE_IMAGE } from '@/lib/constants/site-config'
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -10,14 +11,7 @@ export const metadata: Metadata = {
     title: '작가 소개 | 아남 배옥영',
     description:
       '전통 서예와 현대적 감각을 결합한 독창적인 서예 작가 아남 배옥영의 세계',
-    images: [
-      {
-        url: '/Images/Artist/artist.jpg',
-        width: 1200,
-        height: 630,
-        alt: '아남 배옥영 작가',
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
 }
 

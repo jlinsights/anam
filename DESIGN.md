@@ -66,14 +66,14 @@ components:
     rounded: "{rounded.none}"
     padding: "16px 32px"
   button-primary-hover:
-    backgroundColor: "{colors.gold}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
   input-field:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
     rounded: "{rounded.none}"
-    padding: "16px 32px"
+    padding: "12px 16px"
   input-field-focus:
     backgroundColor: "{colors.paper-warm}"
   artwork-card:

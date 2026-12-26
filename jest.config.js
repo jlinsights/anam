@@ -65,8 +65,8 @@ const customJestConfig = {
     global: {
       branches: 31,
       functions: 39,
-      lines: 39,
-      statements: 38,
+      lines: 40,
+      statements: 40,
     },
   },
 
