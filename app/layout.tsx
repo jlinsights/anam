@@ -52,15 +52,7 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.description,
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.siteName,
-    images: [
-      {
-        url: SITE_CONFIG.images.artist,
-        width: 1200,
-        height: 630,
-        alt: `${SITE_CONFIG.artist.name} 작가 프로필`,
-        type: 'image/jpeg',
-      },
-    ],
+    images: [SITE_CONFIG.images.share],
     locale: SITE_CONFIG.locale,
     type: 'website',
   },
@@ -68,7 +60,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
-    images: [SITE_CONFIG.images.artist],
+    images: [SITE_CONFIG.images.share.url],
     creator: SITE_CONFIG.social.twitter,
   },
   robots: {

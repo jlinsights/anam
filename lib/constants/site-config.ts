@@ -3,6 +3,16 @@
  * Centralized configuration for metadata, SEO, and site settings
  */
 
+// 링크를 공유할 때 나오는 1200×630 미리보기. 작가 소개에 쓰는 사진(Artist.png)을 자르지 않고
+// 한지 바탕의 먹 테두리 안에 앉혔다. 세로 사진을 그대로 주면 메신저가 가로로 잘라 머리가 잘린다
+export const SHARE_IMAGE = {
+  url: '/Images/Artist/share.jpg',
+  width: 1200,
+  height: 630,
+  alt: '아남 배옥영 작가',
+  type: 'image/jpeg',
+} as const
+
 export const SITE_CONFIG = {
   name: '아남 배옥영 작가 서예 갤러리',
   title: '아남 배옥영 작가 서예 갤러리',
@@ -24,7 +34,7 @@ export const SITE_CONFIG = {
     birthPlace: '한국',
     nationality: '한국',
     knowsAbout: ['현대 서예', '캘리그래피', '전통 서예', '한국 서예'],
-    image: '/Images/Artist/배옥영.jpeg',
+    image: SHARE_IMAGE.url,
     profileUrl: '/artist',
   },
 
@@ -55,7 +65,7 @@ export const SITE_CONFIG = {
 
   // Images
   images: {
-    artist: '/Images/Artist/배옥영.jpeg',
+    share: SHARE_IMAGE,
     logo: '/icons/icon-192x192.png',
     appleTouchIcon: '/icons/icon-192x192.png',
     favicon16: '/icons/icon-16x16.png',
@@ -139,7 +149,7 @@ export const STRUCTURED_DATA = {
     description:
       '전통 서예와 현대적 감각이 조화를 이루는 독창적인 작품들을 전시하는 온라인 갤러리',
     url: SITE_CONFIG.url,
-    image: `${SITE_CONFIG.url}${SITE_CONFIG.images.artist}`,
+    image: `${SITE_CONFIG.url}${SITE_CONFIG.images.share.url}`,
     artform: SITE_CONFIG.gallery.artform,
     artist: {
       '@type': 'Person',
