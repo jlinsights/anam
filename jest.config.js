@@ -63,10 +63,10 @@ const customJestConfig = {
   // 파일마다 따로 적용되고 해당 파일을 전체 집계에서 빼 버려 전체 수치도 왜곡했다
   coverageThreshold: {
     global: {
-      branches: 31,
-      functions: 39,
-      lines: 40,
-      statements: 40,
+      branches: 33,
+      functions: 42,
+      lines: 42,
+      statements: 42,
     },
   },
 

@@ -362,9 +362,9 @@ async function migrateArtist() {
           '프로필 이미지',
         ])
         if (imageField && Array.isArray(imageField) && imageField.length > 0) {
-          return imageField[0].url || '/images/artist/artist.jpg'
+          return imageField[0].url || null
         }
-        return '/images/artist/artist.jpg'
+        return null
       })(),
       birth_year:
         parseInt(getField(['birthYear', 'Birth Year', '출생년도'])) || null,

@@ -13,4 +13,9 @@ describe('사이트 설정은 확인되지 않은 계정을 내보내지 않는�
   it('구조화 데이터(Person.sameAs)에 지어낸 주소가 없다', () => {
     expect(JSON.stringify(STRUCTURED_DATA)).not.toMatch(FAKE)
   })
+
+  // 58 로 적어 둔 사이 작품은 115점이 되었다. 작품 수는 데이터에서만 센다
+  it('구조화 데이터에 작품 수를 박아 넣지 않는다', () => {
+    expect(JSON.stringify(STRUCTURED_DATA)).not.toContain('numberOfItems')
+  })
 })
