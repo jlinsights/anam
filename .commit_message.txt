@@ -1,1 +1,1 @@
-📝 README.md·CLAUDE.md·AGENTS.md를 현재 저장소 상태에 맞게 갱신
+📝 COPY.md·DESIGN.md를 현재 화면·메타데이터 상태에 맞게 갱신
