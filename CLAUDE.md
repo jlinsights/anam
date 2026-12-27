@@ -6,6 +6,7 @@
 
 - 무엇을·누구를 위해 만드는지: `PRODUCT.md`
 - 화면 디자인 원칙·색·글꼴: `DESIGN.md`
+- 화면 문구·표기 가이드: `COPY.md`
 - 이 파일: 코드에서 지켜야 할 것과 실제 구조
 
 현재 수치(작품 수·테스트 수·커버리지 기준 등)는 여기 옮겨 적지 않는다. 문서의 숫자는 금방 낡는다 — 필요하면 해당 파일이나 데이터를 직접 본다.
@@ -49,13 +50,15 @@ npm run test:e2e       # Playwright (__tests__/e2e)
 | 작가(클라이언트) | `/api/artist` → Supabase | `useArtist()`, `app/api/artist/route.ts` |
 | 전시 이력 | 작가 데이터에서 정리 | `lib/exhibition-history.ts` |
 
-- **書境 2026 출품작(`anam-62` ~ `anam-115`, 54점)은 ANAM Airtable 에 없다.** 협회 Airtable(전시 출품 목록)에서 작품 칸만 옮긴 `scripts/data/seokyeong-2026.json` 을 `scripts/import-seokyeong` 으로 Supabase 에 넣었다. 이미지 원본은 저장소에 없고 full·preview 만 있다. `migrate-airtable-to-supabase` 는 슬러그로 upsert 만 하므로 이 행을 지우지 않지만, ANAM Airtable 이 같은 슬러그를 쓰게 되면 덮어쓴다.
+- `app/api/artworks`·`app/api/artist` 는 Supabase 에서만 읽는다(실패 시 503, 캐시하지 않음).
+- **書境 2026 출품작(`anam-62` ~ `anam-115`)은 ANAM Airtable 에 없다.** 협회 Airtable(전시 출품 목록)에서 작품 칸만 옮긴 `scripts/data/seokyeong-2026.json` 을 `scripts/import-seokyeong` 으로 Supabase 에 넣었다. 이미지 원본은 저장소에 없고 full·preview 만 있다. `migrate-airtable-to-supabase` 는 슬러그로 upsert 만 하므로 이 행을 지우지 않지만, ANAM Airtable 이 같은 슬러그를 쓰게 되면 덮어쓴다.
 - **Airtable 만 고치면 작품 화면은 바뀌지 않는다.** Supabase 사본도 맞춰야 한다: `scripts/migrate-airtable-to-supabase.ts`. 절차는 `docs/SUPABASE_MIGRATION_GUIDE.md`.
 - 캐시: `lib/cache.ts` 의 공용 메모리 저장소(`getCachedData`·`setCachedData`·`clearCache`)와 `clearCacheAndRevalidate(tag)`(메모리 캐시를 비우고 `revalidateTag`). 미리 그려 둔 `/`·`/artist` 는 `lib/refresh-pages.ts` 가 새 데이터를 읽을 수 있을 때만 버린다. 라우트에서는 둘 다 `await` 한다. API 라우트 캐시도 여기 둬야 동기화가 함께 비운다.
 - 동기화 경로: `/api/admin/sync`(`ADMIN_SYNC_TOKEN`), `/api/sync/airtable`(Airtable 웹훅, `AIRTABLE_WEBHOOK_SECRET`), `/api/revalidate`(`REVALIDATE_SECRET`). 셋 다 캐시만 비운다 — Supabase 사본을 갱신하지는 않는다. 웹훅 설정은 `docs/AIRTABLE_WEBHOOK_SETUP.md`.
 - 메모리 캐시는 서버리스 인스턴스마다 따로 있다. 한 인스턴스를 비워도 다른 인스턴스는 TTL 까지 이전 값을 줄 수 있다.
 - 작품 이미지: `public/Images/Artworks/`. 잘리지 않은 상세용 `NN-full.jpg`(긴 변 1800)와 작은 칸용 `NN-preview.jpg`(긴 변 800)는 `scripts/generate-full-images.mjs` 로 만들고, 크기 표는 `lib/artwork-full-sizes.json`, 경로는 `lib/artwork-full-image.ts`(`fullImageFor`·`previewImageFor`). **`NN-medium`·`NN-large` 는 정사각형으로 잘려 있다**(61점 중 41점) — 작품 전체를 보여 줄 자리에 쓰지 않는다.
-- **작품 이미지는 정적 파일을 그대로 준다.** `next.config.mjs` 의 `images.unoptimized: true` — Vercel 이미지 최적화(`/_next/image`)는 2026-11-01 한도가 소진돼 402 를 냈다. 크기별 파일(thumb·medium·large·full)을 이미 만들어 두었으니 최적화 서버에 기대지 않는다.
+- **작품 이미지는 정적 파일을 그대로 준다.** `next.config.mjs` 의 `images.unoptimized: true` — Vercel 이미지 최적화(`/_next/image`)는 2026-11-01 한도가 소진돼 402 를 냈다. 크기별 파일(thumb·medium·large·full·preview)을 이미 만들어 두었으니 최적화 서버에 기대지 않는다.
+- **링크 공유 미리보기 이미지**는 `public/Images/Artist/share.jpg`(1200×630) 하나를 `lib/constants/site-config.ts` 의 `SHARE_IMAGE` 로 공통 참조한다(`__tests__/lib/share-image.test.ts` 가 파일 존재·크기를 검증). `app/layout.tsx` 의 `twitter` 메타데이터에는 제목·설명·그림을 박아 넣지 않는다 — 비워야 각 페이지의 `openGraph` 값을 물려받는다.
 - **이미지에 로딩 효과를 넣지 않는다.** 스피너·깜빡이는 덮개·투명도 페이드·IntersectionObserver 로 src 늦게 넣기 모두 금지. `<img loading="lazy" decoding="async">`(첫 화면은 `eager`)와 종이색 바탕이면 된다 — seonggok.com 방식. 예전 효과들은 실패 시 스피너만 영원히 돌거나 그림을 반투명하게 덮었다. `components/common/ProgressiveImage.tsx`·홈 작품 칸 테스트가 지킨다.
 - **서비스 워커를 쓰지 않는다.** 예전 `public/sw.js` 는 이미지 실패를 "이미지를 불러올 수 없습니다" 가짜 그림으로 바꾸고 30일 캐시했다. 지금 `public/sw.js` 는 이미 설치된 방문자 브라우저에서 스스로 해제하는 워커이고, `components/service-worker-registration.tsx` 는 등록 대신 해제·캐시 삭제를 한다. 둘 다 지우지 않는다(옛 워커가 남은 방문자가 있다).
 
@@ -64,22 +67,30 @@ npm run test:e2e       # Playwright (__tests__/e2e)
 ```
 app/
   page.tsx               # 첫 화면 (server, 5분마다 다시 생성) — 화면은 components/home/HomeView
-  gallery/page.tsx       # 전체 작품 (client)
+  gallery/page.tsx       # 전체 작품 (client, 제목 검색·연도·재료 필터)
   gallery/[slug]/        # 작품 상세 (server, force-dynamic)
-  artist/ contact/ exhibition/ offline/
-  single-page/           # 실험 경로. 운영에 공개돼 있고 유지 여부 미정(PRODUCT.md). /aceternity-demo 는 2026-11-01 삭제
+  artist/                # 작가 소개 (server, 5분마다 다시 생성)
+  contact/               # 문의 (server, ?artwork=<작품명> 으로 제목 미리 채움)
+  exhibition/            # /#exhibition 으로 리다이렉트
+  single-page/           # / 로 리다이렉트 (예전 경로 호환)
+  offline/               # 오프라인 안내
   api/                   # artworks · artist · contact · revalidate · admin/sync · sync/airtable · health …
+                         # health 는 anon 키로 Supabase 공개 표를 확인한다
                          # debug·debug-images 는 lib/debug-guard.ts(ENABLE_DEBUG_ROUTES)로, test-*·performance·
                          # security·rate-limit 는 각 라우트의 NODE_ENV==='production' 검사로 운영에서 막는다
+                         # (app/cultural-demo/, app/api/debug-env/ 는 빈 폴더만 남아 있다)
 components/
-  home/ sections/ single-page/ exhibition/ layout/ artwork-detail/ common/ error-boundary/ ui/
+  home/ artist/ gallery/ artwork-detail/ exhibition/
+  layout/ sections/ single-page/ common/ error-boundary/ ui/
 hooks/                   # use-api-request.ts(useApiRequest·useFetch), use-artwork-api.ts(useArtworks·useArtist 등)
 lib/
-  artworks.ts artist.ts airtable.ts supabase/   # 데이터 로더
+  artworks.ts artist.ts artist-bio.ts airtable.ts supabase/   # 데이터 로더·정리
+  home-loader.ts home-data.ts refresh-pages.ts                # 첫 화면 서버 로딩·재생성
+  artwork-full-image.ts artwork-full-sizes.json               # 잘리지 않은 full·preview 이미지 경로·크기
   cache.ts server-secret.ts rate-limit.ts debug-guard.ts error-handler.ts
-  constants/site-config.ts                      # 사이트 메타·SNS(확인된 계정만)
-  types.ts schemas.ts content-text.ts exhibition-history.ts
-scripts/                 # 이관·이미지·점검용 Node 스크립트 (앱 번들에 들어가지 않음)
+  constants/site-config.ts site-links.ts                      # 사이트 메타·공유 이미지·공통 메뉴
+  contact.ts types.ts schemas.ts content-text.ts exhibition-history.ts
+scripts/                 # 이관·이미지·점검용 Node/TS 스크립트 (앱 번들에 들어가지 않음)
 __tests__/               # Jest. _quarantine/ 은 깨진 채 격리된 테스트 — jest·tsc 둘 다 건너뛴다
 ```
 
@@ -104,7 +115,7 @@ __tests__/               # Jest. _quarantine/ 은 깨진 채 격리된 테스트
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 운영 작품 데이터 읽기. 앱은 anon 키만 쓴다(`lib/supabase/server.ts`, RLS 공개 읽기 정책) |
 | `SUPABASE_SERVICE_ROLE_KEY` | `scripts/` 의 이관 스크립트 전용(RLS 우회, `createSupabaseAdminClient()`). 앱 코드는 가져오지 않는다(테스트가 막음) — anon 키가 없을 때 대신 쓰지도 않는다 |
 | `REVALIDATE_SECRET`, `ADMIN_SYNC_TOKEN`, `AIRTABLE_WEBHOOK_SECRET` | 캐시 갱신·동기화 인증 (비어 있으면 요청을 거부) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_EMAIL` | 문의 메일 |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `CONTACT_EMAIL` | 문의 메일 (`CONTACT_EMAIL` 미설정 시 기본값은 `lib/contact.ts` 의 `ARTIST_EMAIL`) |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | 오류 수집 |
 | `ENABLE_DEBUG_ROUTES` | 운영에서 debug 라우트 허용 (기본 꺼짐) |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console |
