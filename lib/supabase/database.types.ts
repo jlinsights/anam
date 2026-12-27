@@ -1,4 +1,4 @@
-// Supabase 프로젝트 ANAM(rvxlibwimsdamqszibez)의 생성 타입 기반. 스키마 변경 시 재생성할 것 (뷰 Insert/Update·헬퍼 타입은 축약함).
+// Supabase 프로젝트 ANAM-Seoul(hzkvyarwkozjkgccndhi)의 생성 타입 기반. 스키마 변경 시 재생성할 것 (뷰 Insert/Update·헬퍼 타입은 축약함).
 export type Json =
   | string
   | number

@@ -138,6 +138,46 @@ describe('GallerySection', () => {
     expect(await screen.findByText(/^1점 찾음/)).toBeInTheDocument()
   })
 
+  it('검색어를 입력하면 글자마다 바로 거르고, 빠르게 쳐도 글자를 잃지 않는다', async () => {
+    const user = userEvent.setup({ delay: null })
+    render(
+      <GallerySection
+        artworks={[
+          makeArtwork('1', 2024),
+          makeArtwork('12', 2024),
+          makeArtwork('3', 2024),
+        ]}
+        onArtworkSelect={() => {}}
+      />
+    )
+    const box = screen.getByRole('searchbox', { name: '작품 제목 검색' })
+    await user.type(box, '작품 1')
+    expect(useGalleryStore.getState().searchTerm).toBe('작품 1')
+    expect(screen.getByRole('status')).toHaveTextContent(/^2점 찾음/)
+    await user.type(box, '2')
+    expect(box).toHaveValue('작품 12')
+    expect(useGalleryStore.getState().searchTerm).toBe('작품 12')
+    expect(screen.getByRole('status')).toHaveTextContent(/^1점 찾음/)
+  })
+
+  // 거르기를 늦추면 지운 검색어가 뒤늦게 되살아날 수 있다
+  it('검색 직후 "전체 작품 보기"를 누르면 검색어가 되살아나지 않는다', async () => {
+    const user = userEvent.setup({ delay: null })
+    render(
+      <GallerySection
+        artworks={[makeArtwork('1', 2024), makeArtwork('2', 2024)]}
+        onArtworkSelect={() => {}}
+      />
+    )
+    const box = screen.getByRole('searchbox', { name: '작품 제목 검색' })
+    await user.type(box, '없는 제목')
+    await user.click(screen.getByRole('button', { name: '전체 작품 보기' }))
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(box).toHaveValue('')
+    expect(useGalleryStore.getState().searchTerm).toBe('')
+    expect(screen.getByRole('status')).toHaveTextContent(/^2점/)
+  })
+
   // 모바일에서 61점을 한 번에 내리면 10,000px 가 넘는다. 24점씩 보여 주고 이어서 본다
   it('처음에는 24점만 보여 주고 "더 보기"로 이어서 보여 준다', async () => {
     const user = userEvent.setup()
@@ -195,4 +235,3 @@ describe('GallerySection', () => {
     ).toBeInTheDocument()
   })
 })
-

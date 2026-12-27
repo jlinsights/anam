@@ -9,7 +9,6 @@ import {
   filterArtworks,
 } from '@/lib/stores/gallery-store-safe'
 import { ArtworkTile } from '@/components/gallery/ArtworkTile'
-import { useThrottledSearch } from '@/lib/hooks/use-throttled-handlers'
 
 interface GallerySectionProps {
   artworks: Artwork[]
@@ -60,13 +59,8 @@ export function GallerySection({ artworks }: GallerySectionProps) {
     setArtworks(artworks)
   }, [artworks, setArtworks])
 
-  // 입력 칸은 바로 반응하고, 거르기만 늦춘다(예전엔 칸 값도 늦게 따라와 글자가 씹혔다)
+  // 글자마다 바로 거른다. 백여 점이라 늦출 만큼 무겁지 않고, 늦추면 "전체 작품 보기"로 지운 검색어가 되살아날 수 있다
   const [query, setQuery] = useState(searchTerm)
-  const throttledSearchUpdate = useThrottledSearch(
-    (term: string) => setSearchTerm(term),
-    300,
-    []
-  )
 
   const availableYears = useMemo(() => {
     const years = [...new Set(artworks.map((artwork) => artwork.year))]
@@ -139,7 +133,7 @@ export function GallerySection({ artworks }: GallerySectionProps) {
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
-                throttledSearchUpdate(e.target.value)
+                setSearchTerm(e.target.value)
               }}
               className='min-h-[40px] w-full border-2 border-ink bg-paper px-3 font-body text-[15px] text-ink placeholder:text-ink-light focus:border-gold focus:bg-paper-warm focus:outline-none focus:ring-4 focus:ring-gold/20 lg:w-60'
             />
